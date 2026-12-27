@@ -127,6 +127,32 @@ class SpaceTests(CLITest):
                                              "sk-" + "fake" * 8, code=1))
         self.assertFalse((self.base / "unsafe").exists())
 
+    def test_public_preview_masks_summary_and_withholds_unverified_claims(self):
+        self.demo()
+        state = read_json(self.state)
+        row = next(i for i in state["items"] if i["visibility"] == "public")
+        row["public_summary"] = "试验通过。联系 fixture" + "@fiction.invalid [private]内部备注[/private]"
+        write_json(self.state, state)
+        out = self.base / "redacted"
+        self.invoke("observe", self.mesh, "--public", "--out", out)
+        report = read_json(out / "redaction-report.json")
+        self.assertTrue(report["review_required"])
+        self.assertEqual((report["included_summaries"], report["masked_summaries"]), (1, 1))
+        text = b"".join(snapshot(out).values()).decode()
+        self.assertIn("试验通过", text)
+        for hidden in ("内部备注", "fiction.invalid", "苇舟甲", row["id"], row["title"]):
+            self.assertNotIn(hidden, text)
+        row["status"] = "inferred"
+        write_json(self.state, state)
+        fresh = self.base / "filtered"
+        self.invoke("observe", self.mesh, "--public", "--out", fresh)
+        self.assertEqual(read_json(fresh / "redaction-report.json")["included_summaries"], 0)
+        self.assertNotIn("试验通过", b"".join(snapshot(fresh).values()).decode())
+        self.assertIn("stale", self.invoke("doctor", self.mesh, "--out", out, code=1))
+        previous = snapshot(out)
+        self.invoke("observe", self.mesh, "--public", "--out", out, code=1)
+        self.assertEqual(snapshot(out), previous)
+
     def test_refuse_unowned_output_and_symlink(self):
         self.demo()
         out = self.base / "other"

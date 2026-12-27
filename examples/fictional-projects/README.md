@@ -15,3 +15,13 @@ All projects, roles and observations are fictional. Tool labels describe a simul
 [cases.json](cases.json) 的每个 text 值都是一条已移除行结束符的标题。只有最后一个字符是 ASCII 空格或制表符才应命中。保留全角空格、不换行空格、内部空白和空字符串。逐条对照 trailing_space，不改写输入或预期值。十条样例中应有四条命中。通过这些用例不能说明文件换行处理已通过。
 
 Each text value in [cases.json](cases.json) is a heading without line terminators. Only a final ASCII space or tab counts. Check each expected trailing_space flag without editing the input. Four of ten headings should match. These cases do not test file parsing.
+
+从仓库根目录执行以下命令。检查器仅读取虚构样例，输出逐行对比的统计结果。只要有误报或漏报就返回非零退出码。
+
+Run from the repository root. The read-only [checker](check_headings.py) compares each case against its label and exits nonzero for a false positive or missed case.
+
+```sh
+python examples/fictional-projects/check_headings.py
+```
+
+The expected flagged rows are 2, 3, 4 and 10. See the [review loop](../../README.md) or [中文演示](../../README.zh-CN.md) to record the result.

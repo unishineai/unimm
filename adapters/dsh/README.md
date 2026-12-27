@@ -28,7 +28,7 @@ before making the following proposal. Use these numbers only if all ten cases
 agree with their labels and four headings are flagged.
 
 ```sh
-python -m unimm propose example-space --project inklint --type decision --title "Keep the heading regression set" --content "Retain all ten cases to catch false positives on full-width spaces." --source-tool DSH --reason "Protect intentional typography." --evidence "Inklint fixture check matched 10 of 10 labels and flagged 4 headings."
+python -m unimm propose example-space --project inklint --operation modify --target inklint-todo --type decision --tag regression --title "Keep the heading regression set" --content "Retain all ten cases to catch false positives on full-width spaces." --source-tool DSH --reason "Protect intentional typography." --evidence "Inklint fixture check matched 10 of 10 labels and flagged 4 headings."
 ```
 
 Return the pending ID to the local reviewer. The reviewer decides whether to

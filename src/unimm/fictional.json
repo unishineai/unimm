@@ -15,7 +15,7 @@
     {
       "id": "inklint-done", "project_id": "inklint", "type": "progress",
       "title": "标题样例已整理",
-      "content": "已标注十条输入的预期结果，其中四条应报错。检查逻辑尚待验证。",
+      "content": "已标注十条输入的预期结果，其中四条应报错。样例按单条标题整理，不含行结束符。",
       "status": "verified", "confidence": 1, "tags": ["done"], "visibility": "project",
       "source": {"actor": "样例编写者", "tool": "DSH", "evidence": "cases.json 中的十条预期值"}
     },

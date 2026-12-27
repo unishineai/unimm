@@ -16,8 +16,14 @@ class Parser(argparse.ArgumentParser):
 
     def error(self, message):
         # argparse's original error can reflect a secret passed as an invalid value.
+        hint = "Invalid or missing arguments."
+        if message.startswith("the following arguments are required: "):
+            hint = message + "."
+        for option in ("--operation", "--type"):
+            if message.startswith(f"argument {option}:"):
+                hint = f"Invalid value for {option}."
         self.print_usage(sys.stderr)
-        self.exit(2, "Invalid or missing arguments. See --help for accepted values.\n")
+        self.exit(2, f"{hint} See --help for accepted values.\n")
 
 
 def parser():
@@ -123,6 +129,9 @@ def dispatch(args):
         if args.from_json is not None:
             check(not request, "--from-json cannot be combined with proposal fields")
             request = read_json(args.from_json)
+        else:
+            check("project_id" in request, "missing --project for proposal")
+            check("source_tool" in request, "missing --source-tool for proposal")
         print(transact(root, propose, request)["id"])
     elif cmd == "proposals":
         print(encode(load(root)[1]["proposals"]))

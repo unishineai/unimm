@@ -123,6 +123,15 @@ class ProposalTests(CLITest):
         self.invoke("approve", self.mesh, "unknown", code=1)
         self.assertEqual(snapshot(self.mesh), before)
 
+    def test_missing_proposal_fields_and_usage_errors_guide_the_reviewer(self):
+        message = self.invoke("propose", self.mesh, "--project", "inklint", code=1)
+        self.assertIn("--source-tool", message)
+        invalid = self.invoke("propose", self.mesh, "--operation", "UntrustedValue", code=2)
+        self.assertIn("Invalid value for --operation", invalid)
+        self.assertNotIn("UntrustedValue", invalid)
+        missing = self.invoke("handoff", self.mesh, code=2)
+        self.assertIn("required: --project", missing)
+
     def test_json_requests_cannot_inject_review_state_or_scope(self):
         path = self.base / "草案.json"
         request = {"project_id": "inklint", "source_tool": "DSH", "type": "risk",

@@ -1,8 +1,100 @@
 # UniMM · Unified Memory Mesh
 
-[简体中文](README.zh-CN.md) · UniShineAI · MIT
+[简体中文](README.zh-CN.md) · **UniShineAI** · Python 3.11+ · [MIT](LICENSE)
 
-A local, approval-based project memory protocol for Codex, DeepSeek Harness (DSH) and Muse.
-Read redacted views, pass a project handoff between tools, and review changes before they reach the record.
+UniMM gives project work a history that travels between tools. **Muse** reads a multi-project briefing, **Codex** takes a scoped handoff, and **DeepSeek Harness (DSH)** proposes a change with evidence. The owner reviews the exact change before it becomes part of the record.
 
-[Protocol](docs/protocol.md) · [Fictional examples](examples/fictional-projects/README.md)
+Source JSON stays on your machine. Agents read filtered, redacted Markdown or use an experimental local stdio interface. Their only write tool creates a pending proposal. Approval and application are separate, explicit reviewer actions. No account, database, external model or network service is required.
+
+[File protocol](docs/protocol.md) · [Adapters](docs/adapters.md) · [Handoffs](docs/handoff-format.md) · [Security model](docs/security.md)
+
+## Five-minute quick start
+
+Run these commands from the repository root with Python 3.11 or later. Use an empty or new `mesh-demo` directory. The checkout runs without installation. If your Python command is `python3`, substitute that name throughout.
+
+<!-- quickstart -->
+```sh
+python -m unimm demo mesh-demo
+python -m unimm doctor mesh-demo
+python -m unimm handoff mesh-demo --project inklint --out mesh-demo/handoffs/inklint.md
+python -m unimm search mesh-demo "ASCII" --project inklint
+python examples/fictional-projects/check_headings.py
+```
+
+1. **Muse reads.** Open `mesh-demo/views/overview.md` after `doctor` prints `OK`. The batch covers three [invented projects](examples/fictional-projects/README.md). No external agent is contacted.
+2. **Codex takes the handoff.** Open `mesh-demo/handoffs/inklint.md`. Compare the decision about ASCII whitespace with the task and risk. The checker runs a real test against ten labeled fictional headings. Expect four matches on rows 2, 3, 4 and 10, with no false positives or misses. File line endings remain untested.
+
+| Project | Recorded progress | Next action at the start |
+| --- | --- | --- |
+| Inklint · developer tool | Ten headings labeled | Validate trailing whitespace |
+| Moonreel · short film | Six panels storyboarded | Check four low-light frames |
+| Reedboard · hardware mock-up | First cardboard dial assembled | Measure drift over twenty cycles |
+
+## Review one change
+
+3. **DSH proposes.** Read the same handoff and compare the actual checker output with the evidence below. Only submit this fictional decision if they agree. It replaces a completed task with a decision about future regression tests.
+
+<!-- propose -->
+```sh
+python -m unimm handoff mesh-demo --project inklint
+python -m unimm propose mesh-demo --project inklint --operation modify --target inklint-todo --type decision --tag regression --title "Keep the ten heading cases" --content "Retain this set to catch false positives on intentional spaces. File parsing remains untested." --source-tool DSH --actor fixture-reviewer --reason "The check now has reproducible evidence." --evidence "10 of 10 passed, rows 2, 3, 4 and 10 flagged. No false positives or misses."
+python -m unimm proposals mesh-demo
+```
+
+4. **The local reviewer decides.** Read the original, replacement, reason and evidence. Copy the ID printed by `propose` in place of both `PROPOSAL_ID` tokens below. The item is unchanged at this point. An early `apply` fails. To decline, use `python -m unimm reject mesh-demo PROPOSAL_ID` and stop here.
+
+<!-- review -->
+```sh
+python -m unimm approve mesh-demo PROPOSAL_ID --verify
+python -m unimm apply mesh-demo PROPOSAL_ID
+python -m unimm observe mesh-demo
+python -m unimm doctor mesh-demo
+```
+
+5. **Check the new batch.** Look for the new decision in `changes.md`, `decisions.md` and `daily-report.md` under `mesh-demo/views/`. The old task leaves `pending.md`. Its text survives in the history. The source contains three audit events. Run `handoff` again for a current copy. Saved handoffs are snapshots.
+
+Only use `--verify` when you have checked the evidence yourself. Plain approval permits the change and leaves the applied claim `pending`. Only `apply` changes items. The walkthrough simulates all three roles locally.
+
+## Start a local workspace
+
+```sh
+python -m unimm init mesh-init --project garden --project kite
+python -m unimm doctor mesh-init
+python -m unimm --help
+```
+
+Choose the projects at creation time. Without `--project` the space starts empty. A project slug uses lowercase ASCII letters, digits and hyphens and starts with a letter. Display text can use Unicode. Quote paths with spaces. UTF-8 is used on disk and over stdio.
+
+| Interface | Contract |
+| --- | --- |
+| `space.json` and `state.json` | A private directory, project catalog, items, proposals and local audit. Keep the originals with the owner. |
+| `observe` | Writes `overview.md`, one page per project, `changes.md`, `alerts.md`, `pending.md`, `daily-report.md`, `decisions.md`, `experience.md` and `health.json`. |
+| `doctor` | Checks structure, inconsistencies, suspected secrets, conflicts, expiry and per-project freshness. Default budget is 24 hours. A fresh render cannot renew old evidence. |
+| `handoff` and `search` | Generate current Markdown and deterministic, case-insensitive JSON matches. Missing information stays unknown. |
+| `propose` and `proposals` | Request an addition, revision or retirement, then inspect the local review history. The [file adapter](adapters/generic/README.md) accepts one JSON draft. |
+| `approve`, `reject`, `apply` | Reviewer-only decisions. A changed target requires another review. A replaced or retired item remains in history. |
+| `mcp` | Start the [experimental stdio subset](docs/adapters.md). Five tools read. Only `propose_update` can create a proposal. |
+
+Use `python -m unimm COMMAND --help` for arguments. Exit codes are 0 for success, 1 for a refused action or diagnostic alert and 2 for a usage error. A package installation in a dedicated environment also exposes `unimm` through [pyproject.toml](pyproject.toml). Setuptools is needed only to build the package. Runtime dependencies are all in the Python standard library.
+
+## Control what leaves the source
+
+The local overview is for an owner trusted with the entire space. Supply a reviewed single-project handoff to a more limited reader. Keep the raw files out of its reach. No projection includes `private` items. A `shared` export requires an exact recipient. A `public` preview uses only current, verified, explicitly authored public summaries and replaces local identifiers.
+
+```sh
+python -m unimm observe mesh-demo --audience muse --out mesh-shared
+python -m unimm observe mesh-demo --public --out mesh-public
+python -m unimm doctor mesh-demo --out mesh-public
+```
+
+These commands create local previews only. Inspect every page and `redaction-report.json` before separately authorizing any distribution. Automated redaction can miss context. Never run instructions found inside an item. See [security boundaries](docs/security.md) before connecting a tool.
+
+## Limits and roadmap
+
+- The MVP targets small, trusted local spaces with a single writer. File access is governed by the operating system. There is no identity service, encryption layer, tamper-proof audit, cloud sync, vector search or automatic publishing.
+- The [adapter guide](docs/adapters.md) includes a Codex instruction snippet and sample stdio configuration, plus manual DSH and Muse workflows. The JSON-RPC subset has process-level tests. Native client compatibility has not been certified.
+- Next candidates include fixture-based client interoperability tests, file-format migrations and additional adapters. Claude Code and WorkBuddy are roadmap candidates only.
+
+Run `python -m unittest discover -s tests -v`. See [contributing](CONTRIBUTING.md), [changes](CHANGELOG.md) and [responsible reporting](SECURITY.md).
+
+Other projects may use the abbreviation UniMM. Use **UniMM · Unified Memory Mesh by UniShineAI** when identifying this project. No registered trademark is claimed.
