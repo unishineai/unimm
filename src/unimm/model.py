@@ -1,5 +1,7 @@
 """Runtime checks for the v1 file protocol. Errors never interpolate raw fields."""
 from datetime import datetime, timezone
+import hashlib
+import json
 import re
 from uuid import uuid4
 
@@ -39,6 +41,12 @@ def uid(prefix):
     return f"{prefix}-{uuid4().hex}"
 
 
+def digest(value):
+    canonical = json.dumps(value, ensure_ascii=False, sort_keys=True, allow_nan=False,
+                           separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
 def slug(value, label="id"):
     check(isinstance(value, str) and _ID.fullmatch(value)
           and not (label == "project_id" and _DEVICE.fullmatch(value)),
@@ -61,6 +69,11 @@ def payload(record):
     check(record["type"] in TYPES, "invalid type")
     string(record["title"], "title", 256)
     string(record["content"], "content", 16384)
+    tags = record["tags"]
+    check(isinstance(tags, list) and len(tags) <= 32, "invalid tags")
+    for tag in tags:
+        string(tag, "tag", 64)
+    check(len(set(tags)) == len(tags), "duplicate tags")
 
 
 def source(record):
@@ -126,11 +139,6 @@ def validate_item(space, item):
         for name in audience:
             slug(name, "audience")
         check(len(set(audience)) == len(audience), "duplicate audience")
-    tags = item["tags"]
-    check(isinstance(tags, list) and len(tags) <= 32, "invalid tags")
-    for tag in tags:
-        string(tag, "tag", 64)
-    check(len(set(tags)) == len(tags), "duplicate tags")
     if item["valid_until"] is not None:
         instant(item["valid_until"], "valid_until")
     if item["supersedes"] is not None:
@@ -176,4 +184,3 @@ def validate(space, state):
             path.add(key)
             key = by_id[key]["supersedes"]
         visited.update(path)
-    check(not state["proposals"] and not state["audit"], "unsupported proposal records")

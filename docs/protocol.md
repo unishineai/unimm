@@ -58,18 +58,27 @@ There is no uploader, access token, identity provider or automatic audience chan
 Each observation batch has a unique `batch_id`, generation time, source as-of time,
 refresh deadline and source fingerprint. `health.json` inventories the generated files.
 Compare the deadline, batch markers, file contents and current projection before trusting
-a snapshot. A new observation cannot extend the validity of expired evidence.
+a snapshot. The default refresh budget is 24 hours. Each project page uses its own
+latest visible update. The aggregate deadline respects the least recently updated
+nonempty project and the earliest active validity deadline. Empty inputs have
+`freshness: unknown`. A refresh cannot make old evidence current. Verify stale evidence
+with the owner and propose a supported revision. Regenerating a view alone repairs
+only a stale or inconsistent batch.
 Daily reports use a rolling UTC window of 24 hours. A handoff is derived on demand.
 
 ## Reviewed edits
 
 1. `propose` creates a `pending` record. `add` has no target. `modify` preserves
-   the entire original item and supplies a replacement type/title/content.
+   the entire original item and supplies a replacement type, title, content and tags.
+   Omit tags to inherit an existing item's tags. Supply repeated `--tag` arguments
+   or a JSON `tags` list to replace the set. Use an empty JSON list to clear it.
    `deprecate` stores the original and leaves `new` null. Only current `project`
    items may be targeted. The proposer cannot change audiences.
 2. The local reviewer can `reject` or `approve` a pending proposal. Approval
    leaves the item table alone. It does not establish a fact by default. With
    specific evidence, `approve --verify` also records explicit verification.
+   Reviewers may withdraw approval with `reject` until application. Applied and
+   rejected records are terminal.
 3. Only `apply` on an approved record can change items. The target must still
    match the original snapshot. A conflict requires a new review. Modifications
    create a new ID pointing to the old ID via `supersedes`. Modifications and

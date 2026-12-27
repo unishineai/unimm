@@ -2,10 +2,11 @@
 from dataclasses import dataclass
 from datetime import timedelta
 
-from .model import CURRENT, check, effective_status, instant, now, project_for, slug, string, uid
+from .ledger import target_matches
+from .model import CURRENT, check, digest, effective_status, instant, now, project_for, slug, string, uid
 from .render import render_handoff, render_views
 from .security import redact, require_clean
-from .storage import (digest, json_text, load, read_json, read_text, safe_path,
+from .storage import (json_text, load, read_json, read_text, safe_path,
                       standalone, write_text, writer)
 
 
@@ -227,6 +228,9 @@ def diagnose(root, out=None):
             if key in known and known[key] != item["content"]:
                 issues.append(f"conflict: different current content for {item['id']}")
             known[key] = item["content"]
+    for proposal in state["proposals"]:
+        if proposal["status"] in ("pending", "approved") and not target_matches(state, proposal, at):
+            issues.append(f"conflict: obsolete proposal {proposal['id']}")
     dest = _destination(root, out)
     manifest = read_json(dest / "health.json")
     check(isinstance(manifest, dict) and manifest.get("format") == "unimm-views-v1",

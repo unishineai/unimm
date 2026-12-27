@@ -3,10 +3,11 @@ import argparse
 from pathlib import Path
 import sys
 
-from .model import MeshError, check
+from .ledger import OPERATIONS, REQUEST_KEYS, propose, review
+from .model import TYPES, MeshError, check
 from .observations import diagnose, observe, project
 from .security import SecretError, require_clean
-from .storage import encode, initialize, load, standalone, write_text
+from .storage import encode, initialize, load, read_json, standalone, transact, write_text
 
 
 class Parser(argparse.ArgumentParser):
@@ -44,6 +45,31 @@ def parser():
     find = command("search", "Print deterministic, case-insensitive local matches as JSON")
     find.add_argument("query")
     find.add_argument("--project", help="restrict to one project")
+    draft = command("propose", "Request an edit. Prints only the new proposal ID on success")
+    draft.add_argument("--from-json", type=Path, help="one JSON request instead of individual fields")
+    draft.add_argument("--project", dest="project_id", help="required project slug")
+    draft.add_argument("--operation", choices=OPERATIONS, help="defaults to add")
+    draft.add_argument("--target", dest="target_id", help="required for modify or deprecate")
+    draft.add_argument("--type", choices=TYPES, help="required for add or modify")
+    draft.add_argument("--title", help="required for add or modify")
+    draft.add_argument("--content", help="required for add or modify")
+    draft.add_argument("--tag", action="append", dest="tags",
+                       help="optional tag (repeatable, e.g. goal, done, failed)")
+    draft.add_argument("--source-tool", help="required proposing tool")
+    draft.add_argument("--actor", help="proposer label")
+    draft.add_argument("--reason", help="why this change is needed")
+    draft.add_argument("--evidence", help="required to verify the claim later")
+    command("proposals", "Show the local review queue and its history as JSON")
+    for name, help_text in (
+        ("approve", "Approve a pending request without applying it"),
+        ("reject", "Decline a pending or approved request before application"),
+        ("apply", "Commit an approved proposal and record the transition"),
+    ):
+        action = command(name, help_text)
+        action.add_argument("proposal_id")
+        if name == "approve":
+            action.add_argument("--verify", action="store_true",
+                                help="explicitly attest to a claim after reviewing its evidence")
     return cli
 
 
@@ -88,6 +114,19 @@ def dispatch(args):
         if args.project is not None:
             view = view.for_project(args.project)
         print(encode(view.search(args.query)))
+    elif cmd == "propose":
+        request = {k: vars(args)[k] for k in REQUEST_KEYS if vars(args)[k] is not None}
+        if args.from_json is not None:
+            check(not request, "--from-json cannot be combined with proposal fields")
+            request = read_json(args.from_json)
+        print(transact(root, propose, request)["id"])
+    elif cmd == "proposals":
+        print(encode(load(root)[1]["proposals"]))
+    elif cmd in ("approve", "reject", "apply"):
+        result = transact(root, review, cmd, args.proposal_id, getattr(args, "verify", False))
+        print(f"{result['id']} {result['status']}")
+        if cmd == "apply":
+            print(f"Result: {result['result_id']}. Run observe to refresh views.")
     return 0
 
 

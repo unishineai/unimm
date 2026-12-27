@@ -1,23 +1,18 @@
 """UTF-8 storage, single-writer coordination and atomic JSON replacement."""
 from contextlib import contextmanager
-import hashlib
 import json
 import os
 from pathlib import Path
 import stat
 import tempfile
 
+from .ledger import validate_history
 from .model import MeshError, check, now, uid, validate
 from .security import require_clean
 
 
-def encode(value, *, pretty=True):
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, allow_nan=False,
-                      indent=2 if pretty else None, separators=None if pretty else (",", ":"))
-
-
-def digest(value):
-    return hashlib.sha256(encode(value, pretty=False).encode("utf-8")).hexdigest()
+def encode(value):
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, allow_nan=False, indent=2)
 
 
 def _object(pairs):
@@ -85,6 +80,7 @@ def load(root):
     space = read_json(root / "space.json")
     state = read_json(root / "state.json")
     validate(space, state)
+    validate_history(space, state)
     return space, state
 
 
@@ -127,6 +123,19 @@ def json_text(value):
     document = encode(value) + "\n"
     require_clean(document)
     return document
+
+
+def transact(root, change, *args):
+    """Reload under the lock, validate all transitions, then replace just one file."""
+    check(root.is_dir(), "missing space directory")
+    with writer(root):
+        space, state = load(root)
+        result = change(space, state, *args)
+        document = json_text(state)
+        validate(space, state)
+        validate_history(space, state)
+        write_text(root / "state.json", document)
+        return result
 
 
 def initialize(root, projects, demo=False):
