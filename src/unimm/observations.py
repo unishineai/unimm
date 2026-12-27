@@ -213,25 +213,39 @@ def observe(root, out=None, scope="local"):
     return batch, len(pages)
 
 
-def diagnose(root, out=None):
-    space, state = load(root)
-    at = now()
-    issues = []
+@dataclass(frozen=True)
+class Diagnostic:
+    """Keep display identifiers separate from the CLI's diagnostic wording."""
+    kind: str
+    message: str
+    project_id: str | None = None
+    id: str | None = None
+    file: str | None = None
+
+
+def record_diagnostics(state, at, *, summaries=False):
     known = {}
     for item in state["items"]:
         status = effective_status(item, at)
+        pid, key_id = item["project_id"], item["id"]
         if status == "expired":
-            issues.append(f"expired item: {item['id']}")
+            yield Diagnostic("expired", f"expired item: {key_id}", pid, key_id)
         if instant(item["updated_at"]) > instant(at):
-            issues.append(f"future timestamp: {item['id']}")
-        if status in CURRENT:
+            yield Diagnostic("future", f"future timestamp: {key_id}", pid, key_id)
+        # Public summaries all have the same synthetic title.
+        if status in CURRENT and not summaries:
             key = (item["project_id"], item["visibility"], item["type"], item["title"].casefold())
             if key in known and known[key] != item["content"]:
-                issues.append(f"conflict: different current content for {item['id']}")
+                yield Diagnostic("conflict", f"conflict: different current content for {key_id}",
+                                 pid, key_id)
             known[key] = item["content"]
     for proposal in state["proposals"]:
         if proposal["status"] in ("pending", "approved") and not target_matches(state, proposal, at):
-            issues.append(f"conflict: obsolete proposal {proposal['id']}")
+            yield Diagnostic("conflict", f"conflict: obsolete proposal {proposal['id']}",
+                             proposal["project_id"], proposal["id"])
+
+
+def batch_diagnostics(root, space, state, at, out=None):
     dest = _destination(root, out)
     manifest = read_json(dest / "health.json")
     check(isinstance(manifest, dict) and manifest.get("format") == "unimm-views-v1",
@@ -243,26 +257,35 @@ def diagnose(root, out=None):
     generated = instant(manifest.get("generated_at"), "generated_at")
     expires = instant(manifest.get("fresh_until"), "fresh_until")
     if generated > instant(at):
-        issues.append("future batch timestamp")
+        yield Diagnostic("future", "future batch timestamp", file="health.json")
     if instant(at) >= min(expires, generated + timedelta(hours=space["max_age_hours"])):
-        issues.append("stale batch: refresh required")
+        yield Diagnostic("stale", "stale batch: refresh required", file="health.json")
     view = project(space, state, scope, manifest["generated_at"])
     live = project(space, state, scope, at)
     current = live.metadata(batch)
     for pid in current["stale_projects"]:
-        issues.append(f"stale data: review evidence for {pid}")
+        yield Diagnostic("stale", f"stale data: review evidence for {pid}", pid)
     if manifest.get("fingerprint") != current["fingerprint"]:
-        issues.append("stale views: source changed or expired")
+        yield Diagnostic("stale", "stale views: source changed or expired", file="health.json")
     expected = documents(view, batch)
     actual = _inventory(dest)
     if actual - expected.keys():
-        issues.append("unexpected files in view directory")
+        yield Diagnostic("inconsistent", "unexpected files in view directory")
     for name, wanted in expected.items():
+        pid = name.split("/")[1].removesuffix(".md") if name.startswith("projects/") else None
         if name not in actual:
-            issues.append(f"missing view: {name}")
+            yield Diagnostic("missing", f"missing view: {name}", project_id=pid, file=name)
             continue
         text = read_text(dest / name)
         require_clean(text)
         if text != wanted:
-            issues.append(f"inconsistent batch or content: {name}")
+            yield Diagnostic("inconsistent", f"inconsistent batch or content: {name}",
+                             project_id=pid, file=name)
+
+
+def diagnose(root, out=None):
+    space, state = load(root)
+    at = now()
+    issues = [d.message for d in record_diagnostics(state, at)]
+    issues.extend(d.message for d in batch_diagnostics(root, space, state, at, out))
     return issues
