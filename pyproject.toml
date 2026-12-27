@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "unimm"
+version = "0.1.0"
+description = "UniMM · Unified Memory Mesh — local project observations and reviewed handoffs"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "UniShineAI contributors" }]
+dependencies = []
+
+[project.scripts]
+unimm = "unimm.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+packages = ["unimm"]
+
+[tool.setuptools.package-data]
+unimm = ["fictional.json"]

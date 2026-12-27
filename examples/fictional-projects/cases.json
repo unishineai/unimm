@@ -1,0 +1,12 @@
+[
+  {"text": "风筝 Kite", "trailing_space": false},
+  {"text": "Kite 风筝 ", "trailing_space": true},
+  {"text": "第 2 幕 Draft\t", "trailing_space": true},
+  {"text": "尾声 Coda \t ", "trailing_space": true},
+  {"text": " 引言 Intro", "trailing_space": false},
+  {"text": "内页\tNotes", "trailing_space": false},
+  {"text": "雨 Rain\u3000", "trailing_space": false},
+  {"text": "脚注 Note\u00a0", "trailing_space": false},
+  {"text": "", "trailing_space": false},
+  {"text": "附录 A  ", "trailing_space": true}
+]

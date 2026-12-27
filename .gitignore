@@ -1,0 +1,26 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+.coverage
+.DS_Store
+Thumbs.db
+/.work/
+/mesh-demo/
+/mesh-init/
+/mesh-public/
+/mesh-shared/
+# Local UniMM spaces and generated content should never be checked in.
+space.json
+state.json
+.unimm.lock
+views/
+handoffs/
+health.json
+redaction-report.json
+*.tmp
+.env*
+*.pem
+*.key

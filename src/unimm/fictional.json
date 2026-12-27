@@ -1,0 +1,200 @@
+{
+  "projects": [
+    {"id": "inklint", "name": "Inklint · 标题检查器"},
+    {"id": "moonreel", "name": "Moonreel · 月台短片"},
+    {"id": "reedboard", "name": "Reedboard · 纸板旋钮"}
+  ],
+  "items": [
+    {
+      "id": "inklint-goal", "project_id": "inklint", "type": "fact",
+      "title": "离线检查中英混排标题",
+      "content": "制作一款开源命令行工具，检查标题末尾多余的空格与制表符，并指出行号。",
+      "status": "verified", "confidence": 1, "tags": ["goal"], "visibility": "project",
+      "source": {"actor": "维护者", "tool": "Codex", "evidence": "虚构项目简报第一条"}
+    },
+    {
+      "id": "inklint-done", "project_id": "inklint", "type": "progress",
+      "title": "标题样例已整理",
+      "content": "已标注十条输入的预期结果，其中四条应报错。检查逻辑尚待验证。",
+      "status": "verified", "confidence": 1, "tags": ["done"], "visibility": "project",
+      "source": {"actor": "样例编写者", "tool": "DSH", "evidence": "cases.json 中的十条预期值"}
+    },
+    {
+      "id": "inklint-decision", "project_id": "inklint", "type": "decision",
+      "title": "只标记标题末尾的 ASCII 空格和制表符",
+      "content": "保留全角空格和不换行空格，因为编辑会用它们控制版式。仅报告问题，保留原文。",
+      "status": "verified", "confidence": 1, "tags": ["scope"], "visibility": "project",
+      "source": {"actor": "维护者", "tool": "Muse", "evidence": "虚构的排版规则评审记录"}
+    },
+    {
+      "id": "inklint-risk", "project_id": "inklint", "type": "risk",
+      "title": "行尾换行符可能遮住空格",
+      "content": "若直接检查带换行符的整行，可能漏报。文件读取行为尚未验证。",
+      "status": "inferred", "confidence": 0.7, "tags": ["input"], "visibility": "project",
+      "source": {"actor": "评审员", "tool": "DSH", "evidence": "样例只覆盖不含行结束符的标题字符串"}
+    },
+    {
+      "id": "inklint-failed", "project_id": "inklint", "type": "lesson",
+      "title": "通用去空白判断造成误报",
+      "content": "旧方案比较原文和默认去尾空白后的文本，把全角空格也判成了错误。",
+      "status": "verified", "confidence": 1, "tags": ["failed"], "visibility": "project",
+      "source": {"actor": "测试员", "tool": "Codex", "evidence": "虚构回归记录中的全角空格用例"}
+    },
+    {
+      "id": "inklint-lesson", "project_id": "inklint", "type": "lesson",
+      "title": "把不可见字符写成转义序列",
+      "content": "在测试夹具中显式区分制表符、全角空格和不换行空格，便于复核误报。",
+      "status": "verified", "confidence": 0.95, "tags": ["testing"], "visibility": "project",
+      "source": {"actor": "样例编写者", "tool": "DSH", "evidence": "cases.json 中三个不同的字符转义"}
+    },
+    {
+      "id": "inklint-todo", "project_id": "inklint", "type": "todo",
+      "title": "验证中英混排标题末尾空格检查",
+      "content": "逐条对照 cases.json 的预期值，记录通过数、命中数和误报，供维护者复核。",
+      "status": "pending", "confidence": 0.9, "tags": ["testing"], "visibility": "project",
+      "source": {"actor": "维护者", "tool": "Muse", "evidence": "虚构的首轮验收清单"}
+    },
+    {
+      "id": "inklint-rule", "project_id": "inklint", "type": "rule",
+      "title": "保留样例原文",
+      "content": "未经维护者确认，不得自动修正标题、改写预期值或发布工具。",
+      "status": "verified", "confidence": 1, "tags": ["review"], "visibility": "project",
+      "source": {"actor": "维护者", "tool": "Muse", "evidence": "虚构贡献约定第二条"}
+    },
+    {
+      "id": "inklint-private", "project_id": "inklint", "type": "fact",
+      "title": "个人命名草稿",
+      "content": "灰羽纸笺是本地草稿的临时代号。",
+      "status": "pending", "confidence": 0.5, "tags": ["draft"], "visibility": "private",
+      "source": {"actor": "维护者", "tool": "DSH", "evidence": "虚构的个人便笺"}
+    },
+    {
+      "id": "moonreel-goal", "project_id": "moonreel", "type": "fact",
+      "title": "讲述末班车驶离后的月台",
+      "content": "用六个无对白镜头完成一支九十秒的定格短片，让光线变化交代时间。",
+      "status": "verified", "confidence": 1, "tags": ["goal"], "visibility": "project",
+      "source": {"actor": "编导", "tool": "Muse", "evidence": "虚构短片的创作提纲"}
+    },
+    {
+      "id": "moonreel-done", "project_id": "moonreel", "type": "progress",
+      "title": "六格分镜已排完",
+      "content": "纸面分镜已排出镜头顺序，前两格完成灯光试拍，余下四格待试拍。",
+      "status": "verified", "confidence": 1, "tags": ["done"], "visibility": "project",
+      "source": {"actor": "场记", "tool": "Muse", "evidence": "虚构的分镜表与试拍清单"}
+    },
+    {
+      "id": "moonreel-decision", "project_id": "moonreel", "type": "decision",
+      "title": "保留固定机位",
+      "content": "相邻镜头沿用同一构图，让观众留意灯光变化，也便于对齐纸景。",
+      "status": "verified", "confidence": 1, "tags": ["framing"], "visibility": "project",
+      "source": {"actor": "编导", "tool": "DSH", "evidence": "虚构的分镜复审结论"}
+    },
+    {
+      "id": "moonreel-risk", "project_id": "moonreel", "type": "risk",
+      "title": "末段可能看不清站牌",
+      "content": "后四格计划降低亮度，站牌与背景的对比度能否保持仍未知。",
+      "status": "inferred", "confidence": 0.6, "tags": ["lighting"], "visibility": "project",
+      "source": {"actor": "摄影", "tool": "Muse", "evidence": "虚构灯光表中的逐格减光计划"}
+    },
+    {
+      "id": "moonreel-failed", "project_id": "moonreel", "type": "lesson",
+      "title": "手持推镜造成纸景跳动",
+      "content": "首次试拍逐帧移动机位，回放时立柱位置忽左忽右，镜头弃用。",
+      "status": "verified", "confidence": 1, "tags": ["failed"], "visibility": "project",
+      "source": {"actor": "剪辑", "tool": "Codex", "evidence": "虚构试拍甲版的逐帧复看笔记"}
+    },
+    {
+      "id": "moonreel-lesson", "project_id": "moonreel", "type": "lesson",
+      "title": "用立柱对齐纸景",
+      "content": "下一镜开拍前，把上一镜末帧叠在预览上，按两根立柱的边缘校准位置。",
+      "status": "verified", "confidence": 0.9, "tags": ["continuity"], "visibility": "project",
+      "source": {"actor": "摄影", "tool": "DSH", "evidence": "虚构试拍乙版的两帧对齐记录"}
+    },
+    {
+      "id": "moonreel-todo", "project_id": "moonreel", "type": "todo",
+      "title": "补拍四格低光样片",
+      "content": "按分镜表完成第三至第六格试拍，逐格记录能否辨认站牌。",
+      "status": "pending", "confidence": 0.95, "tags": ["lighting"], "visibility": "project",
+      "source": {"actor": "场记", "tool": "Muse", "evidence": "虚构的下一轮拍摄清单"}
+    },
+    {
+      "id": "moonreel-rule", "project_id": "moonreel", "type": "rule",
+      "title": "样片仅供内部审看",
+      "content": "未经编导逐镜确认，不得对外发送样片或替换原始帧。",
+      "status": "verified", "confidence": 1, "tags": ["review"], "visibility": "project",
+      "source": {"actor": "编导", "tool": "Muse", "evidence": "虚构的素材使用约定"}
+    },
+    {
+      "id": "moonreel-shared", "project_id": "moonreel", "type": "fact",
+      "title": "审看会的候选主题",
+      "content": "雾灯分镜暂列为下一次内部审看的候选主题。",
+      "status": "pending", "confidence": 0.6, "tags": ["draft"], "visibility": "shared",
+      "shared_with": ["muse"],
+      "source": {"actor": "场记", "tool": "Muse", "evidence": "虚构议程草稿"}
+    },
+    {
+      "id": "reedboard-goal", "project_id": "reedboard", "type": "fact",
+      "title": "制作无源纸板旋钮",
+      "content": "用可替换刻度环和纸板指针制作三档桌面原型，离线评估档位是否易读。",
+      "status": "verified", "confidence": 1, "tags": ["goal"], "visibility": "project",
+      "source": {"actor": "设计员", "tool": "Muse", "evidence": "虚构的原型需求卡"}
+    },
+    {
+      "id": "reedboard-done", "project_id": "reedboard", "type": "progress",
+      "title": "首件已装配",
+      "content": "首件完成三档静态对齐检查，尚未记录重复转动后的偏移。",
+      "status": "verified", "confidence": 1, "tags": ["done"], "visibility": "project",
+      "source": {"actor": "装配员", "tool": "DSH", "evidence": "虚构装配卡上的三个静态位置"}
+    },
+    {
+      "id": "reedboard-decision", "project_id": "reedboard", "type": "decision",
+      "title": "刻度环独立于底板",
+      "content": "采用可抽换的刻度环，因为调整刻度间距时能保留同一支指针和底板。",
+      "status": "verified", "confidence": 1, "tags": ["design"], "visibility": "project",
+      "source": {"actor": "设计员", "tool": "Codex", "evidence": "虚构的结构草图乙版说明"}
+    },
+    {
+      "id": "reedboard-risk", "project_id": "reedboard", "type": "risk",
+      "title": "轴孔可能随转动变宽",
+      "content": "纸板轴孔磨损可能影响指针对齐，当前没有循环测试结果。",
+      "status": "inferred", "confidence": 0.65, "tags": ["wear"], "visibility": "project",
+      "source": {"actor": "测试员", "tool": "DSH", "evidence": "虚构的轴孔边缘观察笔记，仅有静态记录"}
+    },
+    {
+      "id": "reedboard-failed", "project_id": "reedboard", "type": "lesson",
+      "title": "直接粘贴刻度贴纸起皱",
+      "content": "甲版将贴纸直接贴在底板上，返工揭起时纸面变形，读数偏移。",
+      "status": "verified", "confidence": 1, "tags": ["failed"], "visibility": "project",
+      "source": {"actor": "装配员", "tool": "Muse", "evidence": "虚构的甲版返工单"}
+    },
+    {
+      "id": "reedboard-lesson", "project_id": "reedboard", "type": "lesson",
+      "title": "换环前先记录零位",
+      "content": "保留底板上的基准线，有助于区分装配偏差和刻度印刷偏差。",
+      "status": "verified", "confidence": 0.9, "tags": ["alignment"], "visibility": "project",
+      "source": {"actor": "测试员", "tool": "DSH", "evidence": "虚构的两次换环读数对照表"}
+    },
+    {
+      "id": "reedboard-todo", "project_id": "reedboard", "type": "todo",
+      "title": "记录二十轮转动后的偏移",
+      "content": "每五轮记录一次零位与末档的位置，标明是否出现轴孔变形。",
+      "status": "pending", "confidence": 0.9, "tags": ["wear"], "visibility": "project",
+      "source": {"actor": "测试员", "tool": "Muse", "evidence": "虚构的循环测试计划"}
+    },
+    {
+      "id": "reedboard-rule", "project_id": "reedboard", "type": "rule",
+      "title": "静态读数限定在当前样机",
+      "content": "未经复测和设计员批准，不得声称耐久性达标或安排批量制作。",
+      "status": "verified", "confidence": 1, "tags": ["review"], "visibility": "project",
+      "source": {"actor": "设计员", "tool": "Muse", "evidence": "虚构的样机验收边界"}
+    },
+    {
+      "id": "reedboard-public", "project_id": "reedboard", "type": "fact",
+      "title": "静态可读性记录",
+      "content": "内部夹具苇舟甲固定底板后，观察员能辨认三档静态刻度。",
+      "status": "verified", "confidence": 1, "tags": ["readability"], "visibility": "public",
+      "public_summary": "纸板旋钮的刻度可在离线样机上辨认。",
+      "source": {"actor": "测试员", "tool": "DSH", "evidence": "虚构的苇舟甲夹具观察表"}
+    }
+  ]
+}
