@@ -26,6 +26,13 @@ class Parser(argparse.ArgumentParser):
         self.exit(2, f"{hint} See --help for accepted values.\n")
 
 
+def _port(value):
+    number = int(value)
+    if not 0 <= number <= 65535:
+        raise argparse.ArgumentTypeError("port outside 0–65535")
+    return number
+
+
 def parser():
     cli = Parser(prog="unimm", description="UniMM · Unified Memory Mesh (local only)")
     commands = cli.add_subparsers(dest="command", required=True)
@@ -39,6 +46,18 @@ def parser():
     init.add_argument("--project", action="append", default=[], help="project slug (repeatable)")
     command("demo", "Build three fictional projects in a new or empty directory")
     command("mcp", "Serve the experimental JSON-RPC tool subset over UTF-8 stdio")
+    board = command("board", "Open a read-only board on 127.0.0.1 or export one offline HTML file")
+    mode = board.add_mutually_exclusive_group()
+    mode.add_argument("--static", type=Path, metavar="DIR",
+                      help="save index.html in a new or empty directory outside all spaces")
+    mode.add_argument("--port", type=_port, default=0,
+                      help="local port 0–65535 (default: 0, automatically assigned)")
+    board.add_argument("--no-browser", action="store_true", help="print the URL without opening it")
+    board.add_argument("--lang", choices=("zh", "en"), default="zh",
+                       help="initial interface language (default: zh)")
+    preview = board.add_mutually_exclusive_group()
+    preview.add_argument("--public", action="store_true", help="preview verified public summaries")
+    preview.add_argument("--audience", help="preview only this exact shared recipient's records")
     doctor = command("doctor", "Verify structure, expiry, conflicts, secrets and batch consistency")
     doctor.add_argument("--out", type=Path, help="view directory to verify (default: PATH/views)")
     views = command("observe", "Refresh the Markdown and JSON observation batch")
@@ -95,10 +114,15 @@ def dispatch(args):
     elif cmd == "mcp":
         from .mcp import serve
         return serve(root)
-    elif cmd == "observe":
+    elif cmd in ("board", "observe"):
         scope = "public" if args.public else "local"
         if args.audience is not None:
             scope = "shared:" + args.audience
+        if cmd == "board":
+            from .board_server import run_board
+            run_board(root, scope, static=args.static, lang=args.lang,
+                      port=args.port, no_browser=args.no_browser)
+            return 0
         batch, count = observe(root, args.out, scope)
         print(f"Generated {count} view files. Batch {batch}.")
         if args.public:
