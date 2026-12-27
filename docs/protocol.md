@@ -44,12 +44,23 @@ claims even if its view has not reached the refresh deadline.
 
 ## Projections
 
+The table describes observation files, CLI search, handoffs and stdio reads.
+
 | Visibility | What an observer can receive |
 | --- | --- |
-| private | Only the owner or an explicitly trusted local reader of the source. Never included in generated projections, search or MCP. |
+| private | Excluded from these outputs. |
 | project | Redacted data inside the selected project. The local overview aggregates the owner's project directory. |
-| shared | Only a separate export matching an exact slug in `shared_with`. |
-| public | An explicitly requested local preview uses only `public_summary` with filtered metadata and aliases. Raw text stays local. |
+| shared | Current records only for a named recipient matching an exact slug in `shared_with`. |
+| public | Current verified summaries only. Local reads retain local IDs. Public previews use aliases. |
+
+The experimental `board` reads the same v1 files without changing the schemas.
+Its default owner view includes masked source text across all visibility levels,
+history and proposals awaiting review or application. The owner's handoff still
+uses the CLI handoff filter. Board searches cover only current items in the
+selected scope. Public and named boards use the limited filters above, omit
+proposals and skip checks of the local observation batch.
+A [static board](security.md#experimental-read-only-board) is a standalone
+HTML snapshot outside the observation batch.
 
 Shared and public exports use separate destinations. These are policy filters inside
 a trusted process. The filesystem owner selects the recipient and reviews the output.

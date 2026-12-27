@@ -4,9 +4,10 @@
 
 A UniMM source space is a pair of plaintext JSON files in a directory you
 control. Its security depends on the filesystem, the account running the
-process, backups and the host that invokes it. There is no embedded network
-listener, identity service or encryption. Treat each space as a separate
-trust domain. Only group projects that one owner may inspect together.
+process, backups and the host that invokes it. Only the interactive `board`
+command starts a local HTTP listener. UniMM provides no identity service or
+encryption. Treat each space as a separate trust domain. Only group projects
+that one owner may inspect together.
 
 An agent given shell access or write access to these files can act with the
 owner's authority. Use OS permissions or separate processes for isolation.
@@ -15,6 +16,9 @@ adapter does not constrain the model provider, prompt logs or synchronization
 features of its host. Verify those separately before supplying any material.
 
 ## Visibility and exports
+
+These filters apply to observation files, CLI search, handoffs and stdio.
+The default owner board has broader access, described below.
 
 | Source item | Local project view, search, handoff and stdio reads | Named export | Public preview |
 | --- | --- | --- | --- |
@@ -32,8 +36,8 @@ Stored proposals and `proposals` output include original text. Keep them private
 An audience label selects a projection. It does not authenticate a reader.
 Use `observe --audience` only to prepare an owner's local preview for a named
 recipient. A matching shared record can include its redacted project name,
-ID, source and evidence. A local public preview requires both `--public` and
-a separate `--out`. The public projection selects only pre-authored
+ID, source and evidence. A public Markdown preview requires `observe --public`
+and a separate `--out`. The public projection selects only pre-authored
 `public_summary` fields, omits the original title, content, tags, actor, tool and
 evidence fields, and uses synthetic project and item IDs. Names inside a summary
 still require manual review. Type, verification
@@ -46,6 +50,28 @@ The CLI and stdio proposals create and target only `project` records. V1 assumes
 a trusted owner has prepared any private, shared or public records in a
 source fixture that follows the [schemas](../schema/). There is no automated
 reclassification. Neither the demo nor a filter authorizes external sharing.
+
+## Experimental read-only board
+
+**The default board is for the owner of the whole space.** It can show
+original text from all four visibility levels, including private records,
+shared records for other recipients and the full text behind public summaries.
+It also shows proposals awaiting review or application. Field masking still
+applies. The owner's handoff uses the narrower CLI `handoff` filter above.
+Hiding rows with search or switching languages does not remove data from the page.
+
+- The interactive server listens only on `127.0.0.1` and serves the page at
+  `/` via GET or HEAD. It loads no external resources. Other processes on the
+  same computer may be able to read the page. Use a trusted machine, avoid
+  port forwarding and press Ctrl+C in the terminal when finished.
+- `board --public` and `board --audience NAME` use the corresponding limited
+  filters above. They show no proposals and skip checks of the owner's local
+  Markdown batch. Neither option authenticates a recipient or sends anything.
+- **A static `index.html` contains the selected data in readable form.** It
+  starts no server and never refreshes from the source. Save it in a new or
+  empty private directory outside all spaces and other exports. Keep owner
+  snapshots private. Before sharing even a limited snapshot, review the entire
+  file by hand and get authorization. Updating the space cannot revoke old copies.
 
 ## Rejection and masking
 
@@ -88,12 +114,12 @@ Local audit digests detect inconsistent transitions but are not signatures.
 - A competing writer receives a busy diagnostic. If a process is interrupted,
   confirm that all writers have stopped and inspect a private backup before
   resolving a leftover `.unimm.lock`. Do not force concurrent writes.
-- Use dedicated output directories. A nonempty destination must belong to the
-  same scope and source, with no unexpected files. A view cannot contain
+- Use dedicated output directories. For `observe`, a nonempty destination must
+  belong to the same scope and source, with no unexpected files. A view cannot contain
   another export. If the allowed project set shrinks, choose a new empty
   destination and restrict access to superseded exports. Old copies cannot
   be revoked by regenerating the source.
-- Run `doctor` on the relevant output before trusting it. A changed source,
+- Run `doctor` on the observation batch before trusting it. A changed source,
   mixed batch, missing page, expired record, stale evidence or digest mismatch
   requires investigation. Regenerate interrupted batches from validated sources.
   If the source is corrupt, preserve it privately and recover a consistent backup

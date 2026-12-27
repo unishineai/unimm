@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Added an experimental, read-only `board` with Chinese and English controls.
+  Open it on `127.0.0.1` or save a single offline HTML file.
+- The default board includes private records and proposals for the owner.
+  Use `--public` or `--audience` for a limited preview and review the contents
+  before sharing. Existing handoff filters and v1 file schemas are unchanged.
+
 ## [0.1.0](https://github.com/unishineai/unimm/releases/tag/v0.1.0) · 2026-12-27
 
 First source release of UniMM · Unified Memory Mesh, a local-first protocol

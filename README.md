@@ -55,6 +55,43 @@ python -m unimm doctor mesh-demo
 
 Only use `--verify` when you have checked the evidence yourself. Plain approval permits the change and leaves the applied claim `pending`. Only `apply` changes items. The walkthrough simulates all three roles locally.
 
+## Open the read-only board (experimental)
+
+**The default board is for the owner of the whole space.** It can show original text from `private`, `project`, `shared` and `public` records. Sensitive fields are masked where detected. Keep this view private.
+
+After the quick start, run one of these commands from the repository root. No installation is needed.
+
+```sh
+python -m unimm board mesh-demo
+python -m unimm board mesh-demo --lang en --no-browser --port 8765
+```
+
+The server listens only on `127.0.0.1`. By default it chooses a port and opens your browser. Use `--port` to choose a port and `--no-browser` to open the printed address yourself. Switch between Chinese (default, `--lang zh`) and English on the page. The board loads no external resources. Reload to read the space again. Press Ctrl+C in the terminal to stop the server.
+
+| View | What to look for |
+| --- | --- |
+| Overview | Compare progress across projects. |
+| Project details | Check one project's decisions, risks and next steps. |
+| Changes | See the last 24 hours, browse history and compare old and new text. |
+| Review queue | Inspect proposals awaiting review or approved but awaiting application. |
+| Health | See checks from `doctor` for stale evidence, conflicts and missing or inconsistent observation files. |
+| Handoff | The owner's copy uses the CLI `handoff` filter and excludes `private` and `shared` records. Limited previews stay within their own scope. |
+| Search | Find current records across projects. Look in history for expired and replaced items. |
+
+The board cannot edit or approve anything. If a proposal's target changed or expired, the queue flags the conflict and withholds the command. Review copied commands before running them. The path `.` means the space directory. If running from source, stay in the repository root and replace `.` with the space path, such as `mesh-demo`. Plain `approve` permits a change. Add `--verify` only after checking the evidence yourself. Run `apply` separately.
+
+Press `/` to search or Esc in the search box to leave search. If your browser blocks clipboard access, the board selects the text for manual copying. The interface uses local JavaScript. Switching languages keeps the original records and handoff text intact.
+
+**An offline HTML file can contain sensitive data, even in collapsed or filtered sections.** Choose a new or empty directory outside all spaces and other exports. Open the resulting `index.html` directly. It never updates automatically. Export again to a new directory for a fresh copy.
+
+```sh
+python -m unimm board mesh-demo --static .work/mesh-board
+python -m unimm board mesh-demo --public --static .work/mesh-board-public
+python -m unimm board mesh-demo --audience muse --static .work/mesh-board-muse
+```
+
+Keep the first file private. The second contains only current verified public summaries with aliases. The third shows only current records shared with `muse`. Both limited views omit proposals and skip checks of the owner's local observation files. Omit `--static DIR` to preview either in the browser. Review the entire file by hand and get permission before sharing.
+
 ## Start a local workspace
 
 ```sh
@@ -79,7 +116,7 @@ Use `python -m unimm COMMAND --help` for arguments. Exit codes are 0 for success
 
 ## Control what leaves the source
 
-The local overview is for an owner trusted with the entire space. Supply a reviewed single-project handoff to a more limited reader. Keep the raw files out of its reach. No projection includes `private` items. A `shared` export requires an exact recipient. A `public` preview uses only current, verified, explicitly authored public summaries and replaces local identifiers.
+The local overview is for an owner trusted with the entire space. Supply a reviewed single-project handoff to a more limited reader. Keep the raw files out of its reach. Markdown observations, CLI search, handoffs and stdio reads exclude `private` items. A `shared` export requires an exact recipient. A `public` preview uses only current, verified, explicitly authored public summaries and replaces local identifiers.
 
 ```sh
 python -m unimm observe mesh-demo --audience muse --out mesh-shared
