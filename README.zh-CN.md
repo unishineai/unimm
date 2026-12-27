@@ -1,6 +1,6 @@
 # UniMM · Unified Memory Mesh 统一记忆网
 
-[English](README.md) · **UniShineAI** · Python 3.11+ · [MIT](LICENSE)
+[English](README.md) · **UniShineAI** · 源码版需 Python 3.11+ · [MIT](LICENSE)
 
 换工具时，项目的来龙去脉可以一起交接。**Muse** 看多项目总览，**Codex** 从单项目交接包接手任务，**DeepSeek Harness（DSH）** 根据执行证据提出更新。负责人可以对照原文和新文，再决定是否采纳。
 
@@ -11,6 +11,15 @@
 [![UniMM 项目总览（虚构演示数据）。Inklint、Moonreel 和 Reedboard 各有一项待办和一条告警。](docs/images/board/overview.zh-CN.webp)](docs/images/board/overview.zh-CN.webp)
 
 **看状态** · Inklint 的十条标题样例已全部通过，文件读取仍待验证。 *（虚构演示数据）*
+
+## Windows x64 预览版下载
+
+**无需安装 Python。** 选择安装包或便携版，运行前请核对 [SHA256 校验值](https://github.com/unishineai/unimm/releases/download/windows-v0.2.0-preview.1/SHA256SUMS.txt)。
+
+- [安装包（EXE，8.04 MB）](https://github.com/unishineai/unimm/releases/download/windows-v0.2.0-preview.1/UniMM-0.2.0-windows-x64-setup.exe) · 安装后从开始菜单打开 UniMM。
+- [便携版（ZIP，8.57 MB）](https://github.com/unishineai/unimm/releases/download/windows-v0.2.0-preview.1/UniMM-0.2.0-windows-x64-portable.zip) · 完整解压后双击 `unimm.exe`。
+
+> **安装程序和 `unimm.exe` 均未签名。** Windows SmartScreen 可能显示警告。尚未在全新 Windows 账户或干净虚拟机中验收。[校验步骤与预览版说明](https://github.com/unishineai/unimm/releases/tag/windows-v0.2.0-preview.1)
 
 ## 五分钟上手
 

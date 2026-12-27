@@ -1,6 +1,6 @@
 # UniMM · Unified Memory Mesh
 
-[简体中文](README.zh-CN.md) · **UniShineAI** · Python 3.11+ · [MIT](LICENSE)
+[简体中文](README.zh-CN.md) · **UniShineAI** · Python 3.11+ (source only) · [MIT](LICENSE)
 
 UniMM gives project work a history that travels between tools. **Muse** reads a multi-project briefing, **Codex** takes a scoped handoff, and **DeepSeek Harness (DSH)** proposes a change with evidence. The owner reviews the exact change before it becomes part of the record.
 
@@ -11,6 +11,15 @@ Source JSON stays on your machine. Agents read filtered, redacted Markdown or us
 [![UniMM overview with fictional demo data. Inklint, Moonreel and Reedboard each have one task and one alert.](docs/images/board/overview.en.webp)](docs/images/board/overview.en.webp)
 
 **Check progress** · All ten Inklint cases passed. File input is still untested. *Fictional demo data.*
+
+## Windows x64 preview
+
+**No Python installation required.** Download either package and [verify its SHA256 hash](https://github.com/unishineai/unimm/releases/download/windows-v0.2.0-preview.1/SHA256SUMS.txt) before running it.
+
+- [Installer (EXE, 8.04 MB)](https://github.com/unishineai/unimm/releases/download/windows-v0.2.0-preview.1/UniMM-0.2.0-windows-x64-setup.exe) · Setup is in Simplified Chinese. Open UniMM from the Start menu.
+- [Portable ZIP (8.57 MB)](https://github.com/unishineai/unimm/releases/download/windows-v0.2.0-preview.1/UniMM-0.2.0-windows-x64-portable.zip) · Extract the entire archive, then double-click `unimm.exe`.
+
+> **The installer and `unimm.exe` are unsigned.** Windows SmartScreen may show a warning. We haven’t tested this preview with a new Windows account or on a clean virtual machine. [Verification steps and preview notes](https://github.com/unishineai/unimm/releases/tag/windows-v0.2.0-preview.1)
 
 ## Five-minute quick start
 
