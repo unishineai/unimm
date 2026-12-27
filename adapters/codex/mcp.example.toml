@@ -1,0 +1,5 @@
+# Experimental local stdio launch template. Review before use.
+# python must import unimm. Resolve example-space from the launch directory.
+[mcp_servers.unimm]
+command = "python"
+args = ["-m", "unimm", "mcp", "example-space"]

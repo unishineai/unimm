@@ -59,7 +59,8 @@ Each observation batch has a unique `batch_id`, generation time, source as-of ti
 refresh deadline and source fingerprint. `health.json` inventories the generated files.
 Compare the deadline, batch markers, file contents and current projection before trusting
 a snapshot. The default refresh budget is 24 hours. Each project page uses its own
-latest visible update. The aggregate deadline respects the least recently updated
+latest visible current item. A retirement stays in the history fingerprint and
+cannot renew other evidence. The aggregate deadline respects the least recently updated
 nonempty project and the earliest active validity deadline. Empty inputs have
 `freshness: unknown`. A refresh cannot make old evidence current. Verify stale evidence
 with the owner and propose a supported revision. Regenerating a view alone repairs

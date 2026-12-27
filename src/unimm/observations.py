@@ -53,15 +53,16 @@ class Projection:
 
     def metadata(self, batch):
         deadline = instant(self.at) + timedelta(hours=self.hours)
-        for item in self.current():
+        current = self.current()
+        for item in current:
             if item["valid_until"]:
                 deadline = min(deadline, instant(item["valid_until"]))
-        latest = max((r["updated_at"] for r in self.items), key=instant, default="unknown")
+        latest = max((r["updated_at"] for r in current), key=instant, default="unknown")
         freshness = "unknown"
         stale_projects = []
-        if self.items:
+        if current:
             newest = {}
-            for row in self.items:
+            for row in current:
                 pid, stamp = row["project_id"], instant(row["updated_at"])
                 newest[pid] = max(newest.get(pid, stamp), stamp)
             for pid, stamp in newest.items():
@@ -80,9 +81,9 @@ class Projection:
             "fingerprint": digest([self.projects, self.items, self.hours]),
         }
 
-    def handoff(self, project_id):
+    def handoff(self, project_id, batch=None):
         one = self.for_project(project_id)
-        text = header(one.metadata(uid("b"))) + render_handoff(one.projects[0], one.items)
+        text = header(one.metadata(batch or uid("b"))) + render_handoff(one.projects[0], one.items)
         require_clean(text)
         return text
 

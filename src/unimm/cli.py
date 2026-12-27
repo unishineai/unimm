@@ -32,6 +32,7 @@ def parser():
     init = command("init", "Create an empty private space and its views")
     init.add_argument("--project", action="append", default=[], help="project slug (repeatable)")
     command("demo", "Build three fictional projects in a new or empty directory")
+    command("mcp", "Serve the experimental JSON-RPC tool subset over UTF-8 stdio")
     doctor = command("doctor", "Verify structure, expiry, conflicts, secrets and batch consistency")
     doctor.add_argument("--out", type=Path, help="view directory to verify (default: PATH/views)")
     views = command("observe", "Refresh the Markdown and JSON observation batch")
@@ -85,6 +86,9 @@ def dispatch(args):
             print(f'python -m unimm doctor "{display}"')
             print(f'python -m unimm handoff "{display}" --project inklint')
             print(f'python -m unimm search "{display}" "标题"')
+    elif cmd == "mcp":
+        from .mcp import serve
+        return serve(root)
     elif cmd == "observe":
         scope = "public" if args.public else "local"
         if args.audience is not None:

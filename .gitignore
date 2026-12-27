@@ -12,6 +12,9 @@ Thumbs.db
 /mesh-init/
 /mesh-public/
 /mesh-shared/
+/example-space/
+/inklint-handoff.md
+/draft.json
 # Local UniMM spaces and generated content should never be checked in.
 space.json
 state.json
