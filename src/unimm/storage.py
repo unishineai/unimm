@@ -11,6 +11,9 @@ from .model import MeshError, check, now, uid, validate
 from .security import require_clean
 
 
+BOARD_PREFIX = "<!doctype html><!-- UniMM read-only board -->"
+
+
 def encode(value):
     return json.dumps(value, ensure_ascii=False, sort_keys=True, allow_nan=False, indent=2)
 
@@ -49,8 +52,18 @@ def safe_path(path):
 def standalone(path):
     """A view directory must never receive another export or raw local content."""
     path = safe_path(path)
-    check(not any((parent / "health.json").is_file() for parent in path.parents),
-          "choose a destination outside any existing view directory")
+    for parent in path.parents:
+        check(not (parent / "health.json").is_file(),
+              "choose a destination outside any existing view directory")
+        index = parent / "index.html"
+        try:
+            info = index.lstat()
+        except FileNotFoundError:
+            continue
+        if stat.S_ISREG(info.st_mode):
+            with safe_path(index).open("rb") as stream:
+                check(stream.read(len(BOARD_PREFIX)) != BOARD_PREFIX.encode("ascii"),
+                      "choose a destination outside any existing board directory")
     return path
 
 

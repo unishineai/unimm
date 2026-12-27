@@ -87,16 +87,18 @@ class Projection:
         require_clean(text)
         return text
 
+    def search_index(self):
+        """Share matching fields, case folding and tie-breaking with offline readers."""
+        for item in sorted(self.current(), key=lambda r: (r["project_id"], r["id"])):
+            parts = [item[k] for k in ("id", "project_id", "type", "title", "content")]
+            parts.extend([*item["tags"], *item["source"].values()])
+            yield item, [part.casefold() for part in parts]
+
     def search(self, query):
         string(query, "query", 2048)
         needle = query.casefold().strip()
-        results = []
-        for item in self.current():
-            parts = [item[k] for k in ("id", "project_id", "type", "title", "content")]
-            parts.extend([*item["tags"], *item["source"].values()])
-            if any(needle in word.casefold() for word in parts):
-                results.append(item)
-        return sorted(results, key=lambda r: (r["project_id"], r["id"]))
+        return [item for item, fields in self.search_index()
+                if any(needle in word for word in fields)]
 
 
 def project(space, state, scope="local", at=None):

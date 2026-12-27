@@ -21,4 +21,4 @@ package-dir = {"" = "src"}
 packages = ["unimm"]
 
 [tool.setuptools.package-data]
-unimm = ["fictional.json"]
+unimm = ["fictional.json", "board.css", "board.js"]
