@@ -173,8 +173,16 @@ class BoardHTTPTests(TestCase):
         for path in ("/state.json", "/space.json", "/?public", "/index.html"):
             self.assertEqual(self.request(path=path)[0], 404)
         self.assertEqual(self.request(Host="localhost")[0], 403)
+        self.assertEqual(self.request(Host="127.0.0.1")[0], 403)
         self.assertEqual(self.request(**{"Sec-Fetch-Site": "cross-site"})[0], 403)
         self.render.assert_not_called()
+
+    def test_browser_omits_the_port_for_default_http(self):
+        # Simulate the default port on our ephemeral listener without binding port 80.
+        with closing(HTTPConnection(*self.server.server_address, timeout=5)) as conn:
+            with patch.object(self.server, "server_address", ("127.0.0.1", 80)):
+                conn.request("GET", "/", headers={"Host": "127.0.0.1", "Origin": "http://127.0.0.1"})
+                self.assertEqual(conn.getresponse().status, 200)
 
     def test_render_errors_never_send_memory_or_last_good_page(self):
         self.assertEqual(self.request()[0], 200)

@@ -143,7 +143,7 @@
     const value = p.freshness === "fresh" && Date.parse(p.fresh_until) <= Date.now()
       ? "stale" : p.freshness;
     const badge = span("badge freshness " + value, span("dot"), label(value));
-    if (p.as_of !== "unknown") badge.title = t("最近更新 ", "Last updated ") + time(p.as_of).title;
+    if (p.as_of !== "unknown") badge.title = t("最近更新 ", "Last updated ") + p.as_of;
     return badge;
   }
   function time(stamp, compact = false) {
@@ -153,7 +153,7 @@
     const clock = pad(d.getHours()) + ":" + pad(d.getMinutes());
     const node = el("time", "", compact ? clock : day + " " + clock);
     node.dateTime = stamp;
-    node.title = d.toLocaleString(english ? "en" : "zh-CN") + " · " + stamp;
+    node.title = stamp;
     return node;
   }
   function projectLabel(p) {

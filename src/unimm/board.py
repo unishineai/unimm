@@ -53,12 +53,12 @@ def render_board(root, scope="local", *, static=False, lang="zh"):
 <style>{_asset('.css')}</style>
 </head>
 <body>
-{warning}
 <a id="skip" href="#main"></a>
 <div class="layout">
   <button id="shade" type="button" tabindex="-1"></button>
   <aside id="rail"></aside>
   <div class="workspace">
+    {warning}
     <header id="top"></header>
     <main id="main" tabindex="-1"></main>
   </div>

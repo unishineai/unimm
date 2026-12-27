@@ -40,9 +40,11 @@ class _BoardHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         host = f"127.0.0.1:{self.server.server_address[1]}"
-        if (self.headers.get_all("Host") != [host]
+        # Browsers omit the default HTTP port from the authority and origin.
+        canonical = host.removesuffix(":80")
+        if (self.headers.get_all("Host") not in ([host], [canonical])
                 or self.headers.get("Sec-Fetch-Site", "none") not in ("none", "same-origin")
-                or self.headers.get("Origin", f"http://{host}") != f"http://{host}"):
+                or self.headers.get("Origin", f"http://{canonical}") != f"http://{canonical}"):
             self._respond(403)
             return
         if self.path != "/":
