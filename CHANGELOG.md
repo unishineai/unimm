@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## [0.2.0](https://github.com/unishineai/unimm/releases/tag/v0.2.0) · 2026-12-27
 
 - Added an experimental, read-only `board` with Chinese and English controls.
   Open it on `127.0.0.1` or save a single offline HTML file.

@@ -12,7 +12,7 @@ from .storage import decode, load, transact
 
 
 PROTOCOL = "2024-11-05"
-_INFO = {"name": "unimm", "version": "0.1.0"}
+_INFO = {"name": "unimm", "version": "0.2.0"}
 _PARAMS = {key: {"type": "string", "minLength": 1} for key in (*REQUEST_KEYS, "query")}
 _PARAMS["type"] = {"type": "string", "enum": list(TYPES)}
 _PARAMS["operation"] = {"type": "string", "enum": list(OPERATIONS)}

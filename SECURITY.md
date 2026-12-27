@@ -1,6 +1,6 @@
 # Security policy
 
-UniMM 0.1 is a local, experimental MVP. Read the [security model](docs/security.md)
+UniMM is a local, experimental MVP. Read the [security model](docs/security.md)
 before using a space. A local audit log cannot establish an author's identity,
 and a redaction report does not grant permission to publish.
 

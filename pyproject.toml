@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "unimm"
-version = "0.1.0"
+version = "0.2.0"
 description = "UniMM · Unified Memory Mesh — local project observations and reviewed handoffs"
 readme = "README.md"
 requires-python = ">=3.11"
