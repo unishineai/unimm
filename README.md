@@ -8,6 +8,10 @@ Source JSON stays on your machine. Agents read filtered, redacted Markdown or us
 
 [File protocol](docs/protocol.md) · [Adapters](docs/adapters.md) · [Handoffs](docs/handoff-format.md) · [Security model](docs/security.md)
 
+[![UniMM overview with fictional demo data. Inklint, Moonreel and Reedboard each have one task and one alert.](docs/images/board/overview.en.webp)](docs/images/board/overview.en.webp)
+
+**Check progress** · All ten Inklint cases passed. File input is still untested. *Fictional demo data.*
+
 ## Five-minute quick start
 
 Run these commands from the repository root with Python 3.11 or later. Use an empty or new `mesh-demo` directory. The checkout runs without installation. If your Python command is `python3`, substitute that name throughout.
@@ -78,7 +82,17 @@ The server listens only on `127.0.0.1`. By default it chooses a port and opens y
 | Handoff | The owner's copy uses the CLI `handoff` filter and excludes `private` and `shared` records. Limited previews stay within their own scope. |
 | Search | Find current records across projects. Look in history for expired and replaced items. |
 
+The screenshots show a later review of the same projects. We translated the sample records for this README. A fresh demo starts with Chinese records and an empty review queue.
+
+[![Inklint project details with fictional demo data. A verified decision on trailing spaces shows its source, time and evidence.](docs/images/board/inklint.en.webp)](docs/images/board/inklint.en.webp)
+
+**Check the evidence** · Muse cites a typography review for keeping full-width spaces. *Fictional demo data.*
+
 The board cannot edit or approve anything. If a proposal's target changed or expired, the queue flags the conflict and withholds the command. Review copied commands before running them. The path `.` means the space directory. If running from source, stay in the repository root and replace `.` with the space path, such as `mesh-demo`. Plain `approve` permits a change. Add `--verify` only after checking the evidence yourself. Run `apply` separately.
+
+[![UniMM review queue with fictional demo data. Inklint’s current decision and DSH’s proposal appear side by side with test evidence.](docs/images/board/review.en.webp)](docs/images/board/review.en.webp)
+
+**Review a proposal** · Compare Inklint’s current decision with DSH’s proposal to keep all ten cases. *Fictional demo data.*
 
 Press `/` to search or Esc in the search box to leave search. If your browser blocks clipboard access, the board selects the text for manual copying. The interface uses local JavaScript. Switching languages keeps the original records and handoff text intact.
 

@@ -8,6 +8,10 @@
 
 [文件协议](docs/protocol.md) · [适配器](docs/adapters.md) · [交接格式](docs/handoff-format.md) · [安全边界](docs/security.md)
 
+[![UniMM 项目总览（虚构演示数据）。Inklint、Moonreel 和 Reedboard 各有一项待办和一条告警。](docs/images/board/overview.zh-CN.webp)](docs/images/board/overview.zh-CN.webp)
+
+**看状态** · Inklint 的十条标题样例已全部通过，文件读取仍待验证。 *（虚构演示数据）*
+
 ## 五分钟上手
 
 在仓库根目录打开 PowerShell 或终端，使用 Python 3.11 及以上版本。源码可直接运行，无需安装。请让 `mesh-demo` 指向一个新目录或空目录。如果本机使用 `python3` 命令，下文相应替换即可。
@@ -78,7 +82,17 @@ python -m unimm board mesh-demo --lang en --no-browser --port 8765
 | 交接包 | 负责人的交接包沿用命令行 `handoff` 的过滤规则，排除 `private` 和 `shared` 条目。受限预览只显示各自范围内的内容。 |
 | 搜索 | 跨项目查找当前条目。已过期或被替换的旧条目请到历史中查看。 |
 
+截图展示的是这三个项目在后续评审时的状态。刚运行 `demo` 时，待审批队列为空。
+
+[![Inklint 项目详情（虚构演示数据）。已核实的决策下方列出来源 Muse、更新时间和排版评审记录。](docs/images/board/inklint.zh-CN.webp)](docs/images/board/inklint.zh-CN.webp)
+
+**查依据** · 为什么保留全角空格？Muse 记录的决策解释了这些空格的排版用途。 *（虚构演示数据）*
+
 看板不能编辑或批准变更。提案目标已变更或过期时，队列会提示冲突并隐藏失效命令。复制命令后请先核对再执行。路径 `.` 表示在空间根目录运行。未安装 UniMM 时，请留在源码仓库根目录，把 `.` 换成空间路径，例如 `mesh-demo`。普通 `approve` 只表示允许变更，亲自核过证据后才加 `--verify`。应用变更还需单独执行 `apply`。
+
+[![UniMM 待审批队列（虚构演示数据）。Inklint 的决策原文和新文并排显示，下方是修改理由和十条样例的测试摘要。](docs/images/board/review.zh-CN.webp)](docs/images/board/review.zh-CN.webp)
+
+**审提案** · DSH 建议保留十条回归用例。对照决策原文和提议的新文，核对测试结果。 *（虚构演示数据）*
 
 按 `/` 可以搜索，在搜索框内按 Esc 退出搜索。浏览器禁止访问剪贴板时，看板会自动选中文字，方便手动复制。页面需要启用本地 JavaScript。切换界面语言时，记忆和交接包保留原文。
 
